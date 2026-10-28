@@ -39,10 +39,12 @@
 #include <QFile>
 #include <QSaveFile>
 
+#ifdef PATCHMANAGERDOCTOR_STANDALONE
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
+#endif
 
 #include "grp.h"
 
@@ -255,6 +257,44 @@ bool PatchmanagerDoctor::fixFirejail(const QString& systemConfig, const QString&
 }
 
 #ifdef PATCHMANAGERDOCTOR_STANDALONE
+void PatchmanagerDoctor::restartPMDaemon()
+{
+    if(!PatchmanagerDoctor::checkPMDaemon()) {
+        QTextStream(stdout) << "The daemon was not running, cannot restart." << endl;
+        return;
+    }
+    QDBusConnection conn = QDBusConnection::systemBus();
+    /* quit method is not implemented at the daemon:
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+                PatchManagerDaemon::DBUS_SERVICE_NAME,
+                PatchManagerDaemon::DBUS_PATH_NAME,
+                PatchManagerDaemon::DBUS_SERVICE_NAME,
+                "quit");
+    QDBusMessage reply = conn.call(msg);
+    if(reply.type() == QDBusMessage::ErrorMessage)
+        return;
+    */
+    QTextStream(stdout) << "Trying to restart the daemon unit." << endl;
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+               QStringLiteral("org.freedesktop.systemd1"),
+               //QStringLiteral("/org/freedesktop/systemd1"),
+               //QStringLiteral("org.freedesktop.systemd1.Manager").
+               QStringLiteral("/org/freedesktop/systemd1/unit/dbus_2dorg_2eSfietKonstantin_2epatchmanager_2eservice"),
+               QStringLiteral("org.freedesktop.systemd1.Unit"),
+               QStringLiteral("RestartUnit"));
+    msg.setArguments( { QVariant("replace") } );
+    QDBusMessage reply = conn.call(msg);
+    if(reply.type() == QDBusMessage::ErrorMessage)
+        return;
+    QDBusMessage msg2 = QDBusMessage::createMethodCall(
+                PatchManagerDaemon::DBUS_SERVICE_NAME,
+                PatchManagerDaemon::DBUS_PATH_NAME,
+                PatchManagerDaemon::DBUS_SERVICE_NAME,
+                QStringLiteral("loadRequest"));
+    msg2.setArguments( { QVariant(true) } );
+    conn.call(msg2);
+}
+
 bool PatchmanagerDoctor::checkPMDaemon()
 {
     QDBusConnection conn = QDBusConnection::systemBus();

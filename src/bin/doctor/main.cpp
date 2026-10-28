@@ -59,6 +59,9 @@ int main(int argc, char **argv)
         { { "c", "check"},             QStringLiteral("Check for problems. The return code gives the number of problems found.") },
         { { "l", "list"},              QStringLiteral("Check and list problems") },
         { { "F", "fix-problems"},      QStringLiteral("Try to fix the problem that have been found") },
+#ifdef PATCHMANAGERDOCTOR_STANDALONE
+        { { "r", "restart-daemon" },   QStringLiteral("Quit and relaunch the daemon") },
+#endif
     });
     parser.addHelpOption();
 
@@ -85,7 +88,16 @@ int main(int argc, char **argv)
             fprintf(stderr, "You need to be root for this operation. Exiting.\n");
             exit(2);
         }
+#ifdef PATCHMANAGERDOCTOR_STANDALONE
+    } else if (parser.isSet("restart-daemon")) {
+        if (getuid() == 0) {
+            PatchmanagerDoctor::restartPMDaemon();
+            exit(0);
+        } else {
+            fprintf(stderr, "You need to be root for this operation. Exiting.\n");
+            exit(2);
+        }
+#endif
     }
-
     return app.exec();
 }

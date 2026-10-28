@@ -47,6 +47,9 @@ class PatchmanagerDoctor : public QObject
 public:
     static bool applyBandAid();
     static bool check(bool verbose = false);
+#ifdef PATCHMANAGERDOCTOR_STANDALONE
+    static void restartPMDaemon();
+#endif
 
 private:
     static bool fixLDPreload(const QString& file);
