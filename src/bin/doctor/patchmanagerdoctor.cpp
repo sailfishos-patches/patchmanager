@@ -63,6 +63,12 @@ static const QString FIREJAIL_CONFIG_STRING   = QStringLiteral("include whitelis
 
 static const char PM_PRELOAD_LIB[]  = "libpreloadpatchmanager.so";
 static const char PM_FIREJAIL_CONFIG[] = "whitelist-common-patchmanager.local";
+
+static const QString SYSTEM_UPDATE_INDICATOR = QStringLiteral("/tmp/os-update-running");
+}
+
+static inline bool osIsUpdating() {
+    return QFile::exists(SYSTEM_UPDATE_INDICATOR);
 }
 
 static QStringList getAllGroups() {
@@ -165,6 +171,10 @@ bool PatchmanagerDoctor::applyBandAid()
         QTextStream(stdout) << "No problems to fix." << endl;
         return 0;
     }
+    if (osIsUpdating()) {
+        QTextStream(stdout) << "OS Update detected, doing nothing." << endl;
+        return 0;
+    }
     bool ok = fixLDPreload(LD_SO_FILE);
     ok = ok && fixFirejail(FIREJAIL_SYS_CONFIG_PATH, PM_FIREJAIL_CONFIG);
     return ok;
@@ -259,6 +269,10 @@ bool PatchmanagerDoctor::fixFirejail(const QString& systemConfig, const QString&
 #ifdef PATCHMANAGERDOCTOR_STANDALONE
 void PatchmanagerDoctor::restartPMDaemon()
 {
+    if (osIsUpdating()) {
+        QTextStream(stdout) << "OS Update detected, doing nothing." << endl;
+        return;
+    }
     if(!PatchmanagerDoctor::checkPMDaemon()) {
         QTextStream(stdout) << "The daemon was not running, cannot restart." << endl;
         return;
