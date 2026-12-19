@@ -19,6 +19,6 @@ HEADERS += \
     patchmanagerdoctor.h
 
 TARGET = patchmanagerdoctor
-target.path = /usr/libexec
+target.path = /usr/bin
 
 INSTALLS = target

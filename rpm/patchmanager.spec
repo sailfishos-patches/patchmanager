@@ -277,7 +277,7 @@ exit 0
 
 %files doctor
 %defattr(-,root,root,-)
-%attr(0755,root,root) %{_libexecdir}/patchmanagerdoctor
+%attr(0755,root,root) %{_bindir}/patchmanagerdoctor
 
 %files testcases
 %defattr(-,root,root,-)
