@@ -39,6 +39,21 @@ Requires:   grep
 Requires:   sed
 Requires:   sailfish-version >= 3.4.0
 Requires:   qml(Nemo.Configuration)
+
+# OrderWithRequires was introduced in RPM 4.9.0.
+# OrderWithRequires adds an ordering hint without adding a dependency.
+# If droid-config is already installed or is included in the same transaction,
+# RPM treats the hint like Requires calculating order: droid-config
+# is ordered before this package.
+# If it isn’t present, RPM doesn’t try to install it.
+#
+# This should ensure that our manipulations of files in %%post and friends
+# below happen after droid-config was installed, which is important in the
+# OS-update case. See issue #521
+
+# droid-config owns /etc/ld.so.preload and /etc/firejail/whitelist-common.local
+OrderWithRequires: droid-config
+
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5DBus)
 BuildRequires:  pkgconfig(Qt5Qml)
